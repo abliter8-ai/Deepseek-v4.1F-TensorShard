@@ -1,0 +1,173 @@
+{
+  "version": 2,
+  "repo": "abliter8-ai/Deepseek-v4.1F-TensorShard",
+  "revision": "2121244f06660e164a2f0abab07e0d3bc597396e",
+  "reviewed_on": "2026-12-26",
+  "title": "TensorShard",
+  "type": "serving recipe and preparation helper",
+  "description": "Keep local agent histories ready to resume on two DGX Sparks, with less repeated prompt reading.",
+  "hero": {
+    "display": "TensorShard",
+    "subtitle": "Agent histories ready to resume",
+    "platform": "2× DGX Spark  /  TensorFold",
+    "provider_icon": "model.deepseek",
+    "platform_icon": "platform.nvidia",
+    "split": [
+      {
+        "name": "RAM",
+        "verb": "Resumes work",
+        "caption": "Two return paths for a saved history"
+      },
+      {
+        "name": "NVMe",
+        "verb": "Restores work"
+      }
+    ],
+    "alt": "TensorShard on two DGX Sparks. RAM resumes recent agent histories and NVMe restores older ones."
+  },
+  "purpose": "Keep a team of local agents ready to resume on **two DGX Sparks**. TensorShard is a serving recipe for DeepSeek-V4.1-Flash that keeps more agent history in memory and restores older history from NVMe. It includes a small helper that prepares your saved sessions before the working day.",
+  "limitations": "A returning 196k-token history gave its first token in **1.28 seconds from RAM** and **5.19 seconds from NVMe**. Computing it again took **88.37 seconds**. The first preparation still costs the full time. This repository publishes the recipe, the helper and the measurements. It does not distribute the engine build, the launcher or the model weights.",
+  "support": [
+    {
+      "system": "2× DGX Spark (GB10, 128 GB each) · TensorFold · DeepSeek-V4.1-Flash-1017 EXL3 2.9 bpw",
+      "status": "Adopted by the project on 2026-11-04",
+      "source": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/blob/2121244f06660e164a2f0abab07e0d3bc597396e/docs/recorded-recipe.yaml"
+    },
+    {
+      "system": "Work Shards helper with the built-in DSH adapter (DSH 0.2.1-rc.5)",
+      "status": "Tested by the project",
+      "source": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/blob/2121244f06660e164a2f0abab07e0d3bc597396e/docs/CR-001-work-shards-helper.md"
+    },
+    {
+      "system": "Native Codex, Hermes and OpenWebUI adapters",
+      "status": "Not bundled",
+      "source": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/blob/2121244f06660e164a2f0abab07e0d3bc597396e/docs/work-shards.md"
+    },
+    {
+      "system": "Engine build, deployment launcher and model weights",
+      "status": "Not distributed in this repository",
+      "source": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/blob/2121244f06660e164a2f0abab07e0d3bc597396e/docs/setup-and-usage.md#L63-L69"
+    }
+  ],
+  "checks": [
+    {
+      "requires": "Use Python 3.10 or newer. No model, GPU or application is needed. The tests use a temporary fixture in place of the application.",
+      "command": "git clone https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard.git\ncd Deepseek-v4.1F-TensorShard\ngit checkout --detach 2121244f06660e164a2f0abab07e0d3bc597396e\npython3 -m unittest -v test_work_shards.py",
+      "expected": "The run ends with `Ran 13 tests` and `OK`. This checks profile selection, session and workspace continuity, timeouts, failures and receipts. It sends no model request.",
+      "status": "Run on 2026-12-26 at this revision with Python 3.14 on macOS. 13 tests passed.",
+      "source": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/blob/2121244f06660e164a2f0abab07e0d3bc597396e/docs/setup-and-usage.md#L71-L80"
+    }
+  ],
+  "charts": {
+    "return": {
+      "type": "bars",
+      "title": "Wait for the first token",
+      "caption": "2× DGX Spark · 196,106-token history · Earlier C8 configuration",
+      "alt": "A 196,106-token history gave its first token in 1.28 seconds from RAM, 5.19 seconds from NVMe and 88.37 seconds when computed again.",
+      "method": "A saved agent history of 196,106 tokens returned to two DGX Sparks in three ways. Each run measured the wait before the first token of the reply. The NVMe restore ran while four other agents were active. This test used the earlier C8 configuration, not the adopted C12 one.",
+      "source": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/blob/2121244f06660e164a2f0abab07e0d3bc597396e/docs/evidence.md#L16-L18",
+      "source_label": "Historical storage evidence",
+      "takeaway": "Restoring from NVMe was about 17 times faster than computing the history again. Output hashes matched. This is one first-token comparison. It is not a 17× gain in finished work and it does not guarantee a restore time for other histories.",
+      "unit": "seconds",
+      "places": 2,
+      "better": "lower",
+      "row_title": "Return path",
+      "series": [
+        {
+          "key": "ttft_s",
+          "label": "First token"
+        }
+      ],
+      "columns": [
+        {
+          "key": "hint",
+          "label": "Condition"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Resumed from RAM",
+          "short": "From RAM",
+          "hint": "Prefix still in memory",
+          "ttft_s": 1.28
+        },
+        {
+          "label": "Restored from NVMe",
+          "short": "From NVMe",
+          "hint": "Four other agents active",
+          "ttft_s": 5.19
+        },
+        {
+          "label": "Computed again",
+          "short": "Computed again",
+          "hint": "Cold prefill",
+          "ttft_s": 88.37
+        }
+      ]
+    }
+  },
+  "configuration": {
+    "adopted_on": "2026-11-04",
+    "model": "DeepSeek-V4.1-Flash-1017, Mia EXL3 EAQ 2.9 bpw with the Keys attention overlay",
+    "engine": "TensorFold",
+    "topology": "Two DGX Sparks, tensor parallel 2",
+    "pool_positions": 4198400,
+    "owner_blocks": {
+      "head": 513,
+      "worker": 1537,
+      "positions_per_block": 2048
+    },
+    "concurrent_sequences": 12,
+    "request_context_tokens": 1048576,
+    "nvme_spill_gib_per_rank": 4,
+    "source": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/blob/2121244f06660e164a2f0abab07e0d3bc597396e/docs/recorded-recipe.yaml"
+  },
+  "historical_return": {
+    "input_tokens": 196106,
+    "cold_ttft_s": 88.3685,
+    "ram_ttft_s": 1.2778,
+    "disk_ttft_s": 5.1893,
+    "cold_to_disk_ratio": 17.03,
+    "disk_background_load": "four active agents",
+    "configuration": "Earlier C8 configuration",
+    "source": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/blob/2121244f06660e164a2f0abab07e0d3bc597396e/docs/evidence-summary.json"
+  },
+  "protocol": {
+    "status": "Reported by the TensorShard project on 2026-11-04. Transcribed from the published evidence summary. No new hardware run.",
+    "limitations": "Warm throughput rows exclude initial preparation. Custom writing and code runs were not Codex-harness runs. The stock C4 comparison is a modelled counterfactual."
+  },
+  "licence": "No licence file is published in this repository at the reviewed revision.",
+  "revision_url": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/tree/2121244f06660e164a2f0abab07e0d3bc597396e",
+  "assets_used": [
+    {
+      "id": "brand.wordmark",
+      "label": "abliter8 wordmark",
+      "url": "https://artifacts.abliter8.ai/assets/brand/logo-mark-red.png",
+      "sha256": "dd7c0ec2e9eec30e8b734c358a84d4604dcb39a8a75f5458803ba7743d1265da"
+    },
+    {
+      "id": "brand.bitcount",
+      "label": "Bitcount Grid Single",
+      "url": "https://artifacts.abliter8.ai/assets/fonts/BitcountGridSingle.ttf",
+      "sha256": "34b019141e782d148ae1b71efc6966a27c5af9ad2a5d27f1e3e3de45cfc1b25a"
+    },
+    {
+      "id": "brand.github-sharing-card",
+      "label": "GitHub social template",
+      "url": "https://artifacts.abliter8.ai/a8-github/github-sharing-card.png",
+      "sha256": "723363f90af33cdf1d07322d082a66f4e2595d1f26edc75b935e9084bc351ea3"
+    },
+    {
+      "id": "platform.nvidia",
+      "label": "NVIDIA",
+      "url": "https://get.abliter8.ai/doc-assets/other_icons/abliter8-nvidia.png",
+      "sha256": "7c1b7bfd4aea221e55ca7711d459d4bc2f7574dd16439a5fbe074c0393581d80"
+    },
+    {
+      "id": "model.deepseek",
+      "label": "DeepSeek",
+      "url": "https://get.abliter8.ai/doc-assets/other_icons/deepseek%20(1).png",
+      "sha256": "3454949ae83f0a18db72cee2da8d2042717b374b1e2b6699737de2cee6c6d98c"
+    }
+  ]
+}
