@@ -155,6 +155,6 @@ TensorShard builds on [DeepSeek](https://huggingface.co/deepseek-ai), [Mia's](ht
 
 The specific contribution is making unequal worker-heavy ownership work across allocation, addressing, movement, kernels and compatibility, then integrating owner-aware spill packing, ordered rank coordination and restore and teardown corrections. [Implementation and upstream attribution](https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/blob/2121244f06660e164a2f0abab07e0d3bc597396e/docs/implementation.md)
 
-This repository has no licence file yet. Ask in an issue before you reuse the code. The model, the quantisation, the overlay and the upstream recipes keep their own terms.
+This repository is under the [MIT licence](./LICENSE). The model, the quantisation, the overlay and the upstream recipes keep their own terms.
 
 Reviewed 2026-12-26

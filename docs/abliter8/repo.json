@@ -136,7 +136,7 @@
     "status": "Reported by the TensorShard project on 2026-11-04. Transcribed from the published evidence summary. No new hardware run.",
     "limitations": "Warm throughput rows exclude initial preparation. Custom writing and code runs were not Codex-harness runs. The stock C4 comparison is a modelled counterfactual."
   },
-  "licence": "No licence file is published in this repository at the reviewed revision.",
+  "licence": "MIT for this repository (LICENSE, added 2026-12-26). The model, the quantisation, the overlay and the upstream recipes keep their own terms.",
   "revision_url": "https://github.com/abliter8-ai/Deepseek-v4.1F-TensorShard/tree/2121244f06660e164a2f0abab07e0d3bc597396e",
   "assets_used": [
     {
